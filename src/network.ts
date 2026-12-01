@@ -3,6 +3,15 @@ import type { Direction, MultiplayerState } from './types';
 
 const ROOM_PREFIX = 'itk-snake-room-';
 
+const PEER_CONFIG = {
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+    ],
+  },
+};
+
 export type NetMessage =
   | { readonly type: 'join'; readonly name: string }
   | { readonly type: 'dir'; readonly direction: Direction }
@@ -34,7 +43,7 @@ export class RoomHost {
     onError: (message: string) => void;
   }): void {
     this.destroy();
-    const peer = new Peer(`${ROOM_PREFIX}${this.roomCode}`);
+    const peer = new Peer(`${ROOM_PREFIX}${this.roomCode}`, PEER_CONFIG);
     this.peer = peer;
 
     peer.on('open', () => {
@@ -42,13 +51,12 @@ export class RoomHost {
     });
 
     peer.on('connection', (conn) => {
-      conn.on('open', () => {
-        this.connections.set(conn.peer, conn);
-      });
+      this.connections.set(conn.peer, conn);
 
       conn.on('data', (raw) => {
         const msg = raw as NetMessage;
         if (msg?.type === 'join') {
+          this.connections.set(conn.peer, conn);
           handlers.onPlayerJoin(conn.peer, msg.name);
         } else if (msg?.type === 'dir') {
           handlers.onPlayerDirection(conn.peer, msg.direction);
@@ -101,11 +109,11 @@ export class RoomClient {
   ): void {
     this.destroy();
     const cleanCode = roomCode.trim().toUpperCase();
-    const peer = new Peer();
+    const peer = new Peer(PEER_CONFIG);
     this.peer = peer;
 
     peer.on('open', () => {
-      const conn = peer.connect(`${ROOM_PREFIX}${cleanCode}`, { reliable: true });
+      const conn = peer.connect(`${ROOM_PREFIX}${cleanCode}`);
       this.conn = conn;
 
       conn.on('open', () => {
