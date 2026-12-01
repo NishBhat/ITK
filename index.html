@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Snake — TypeScript Arcade</title>
+    <title>Snake Arena — Multiplayer TypeScript</title>
   </head>
   <body>
     <main class="app">
       <header class="hud">
         <div class="title-block">
-          <h1>SNAKE</h1>
-          <span class="subtitle">25 × 25 Grid</span>
+          <h1>SNAKE ARENA</h1>
+          <span class="subtitle">30 × 30 Grid · Solo &amp; Multiplayer</span>
         </div>
         <div class="stats">
           <div class="stat-card">
@@ -18,7 +18,7 @@
             <span id="score-value" class="stat-value">0</span>
           </div>
           <div class="stat-card">
-            <span class="stat-label">High Score</span>
+            <span class="stat-label">Best</span>
             <span id="high-score-value" class="stat-value">0</span>
           </div>
           <div class="stat-card">
@@ -30,6 +30,20 @@
 
       <section class="controls-bar" aria-label="Game settings">
         <label class="control-group">
+          <span>Mode</span>
+          <select id="mode-select">
+            <option value="solo">Solo</option>
+            <option value="local2p">Local 2P</option>
+            <option value="online">Online Room</option>
+          </select>
+        </label>
+
+        <label class="control-group">
+          <span>Name</span>
+          <input id="player-name-input" type="text" maxlength="16" value="Player 1" />
+        </label>
+
+        <label class="control-group">
           <span>Difficulty</span>
           <select id="difficulty-select">
             <option value="easy">Easy</option>
@@ -40,53 +54,77 @@
 
         <label class="toggle-group">
           <input id="wrap-walls-toggle" type="checkbox" />
-          <span>Wrap Walls</span>
+          <span>Wrap</span>
         </label>
 
         <div class="action-buttons">
+          <button id="music-btn" type="button" class="btn btn-secondary">Music: On</button>
+          <button id="sfx-btn" type="button" class="btn btn-secondary">SFX: On</button>
           <button id="pause-btn" type="button" class="btn btn-secondary">Pause</button>
           <button id="restart-btn" type="button" class="btn btn-secondary">Restart</button>
         </div>
       </section>
 
-      <section class="board-wrapper">
-        <canvas
-          id="game-canvas"
-          width="600"
-          height="600"
-          aria-label="Snake game board"
-        ></canvas>
-
-        <div id="overlay" class="overlay" role="dialog" aria-live="polite">
-          <div class="overlay-card">
-            <h2 id="overlay-title">Ready to Play</h2>
-            <p id="overlay-subtitle">
-              Use Arrow Keys or WASD to steer. Eat food to grow.
-            </p>
-            <button id="overlay-action-btn" type="button" class="btn btn-primary">
-              Start Game
-            </button>
+      <section id="online-panel" class="online-panel hidden" aria-label="Online room controls">
+        <div class="online-row">
+          <button id="host-room-btn" type="button" class="btn btn-primary">Host Room</button>
+          <div class="join-group">
+            <input id="room-code-input" type="text" maxlength="6" placeholder="ROOM CODE" />
+            <button id="join-room-btn" type="button" class="btn btn-secondary">Join</button>
           </div>
+          <button id="copy-link-btn" type="button" class="btn btn-secondary hidden">Copy Invite</button>
+          <button id="start-match-btn" type="button" class="btn btn-primary hidden">Start Match</button>
         </div>
+        <p id="network-status" class="network-status">Create a room or enter a 6-character code to join.</p>
       </section>
 
-      <section class="dpad" aria-label="Touch directional controls">
-        <button type="button" class="dpad-btn dpad-up" data-dir="UP" aria-label="Move Up">
-          ▲
-        </button>
-        <button type="button" class="dpad-btn dpad-left" data-dir="LEFT" aria-label="Move Left">
-          ◀
-        </button>
-        <button type="button" class="dpad-btn dpad-down" data-dir="DOWN" aria-label="Move Down">
-          ▼
-        </button>
-        <button type="button" class="dpad-btn dpad-right" data-dir="RIGHT" aria-label="Move Right">
-          ▶
-        </button>
+      <section class="workspace-grid">
+        <div class="board-column">
+          <div class="board-wrapper">
+            <canvas
+              id="game-canvas"
+              width="660"
+              height="660"
+              aria-label="Snake game board"
+            ></canvas>
+
+            <div id="overlay" class="overlay" role="dialog" aria-live="polite">
+              <div class="overlay-card">
+                <h2 id="overlay-title">Ready to Play</h2>
+                <p id="overlay-subtitle">
+                  Use Arrow Keys or WASD to steer. Eat food to grow.
+                </p>
+                <button id="overlay-action-btn" type="button" class="btn btn-primary">
+                  Start Game
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <section class="dpad" aria-label="Touch directional controls">
+            <button type="button" class="dpad-btn dpad-up" data-dir="UP" aria-label="Move Up">▲</button>
+            <button type="button" class="dpad-btn dpad-left" data-dir="LEFT" aria-label="Move Left">◀</button>
+            <button type="button" class="dpad-btn dpad-down" data-dir="DOWN" aria-label="Move Down">▼</button>
+            <button type="button" class="dpad-btn dpad-right" data-dir="RIGHT" aria-label="Move Right">▶</button>
+          </section>
+        </div>
+
+        <aside class="rankings-panel" aria-label="Rankings">
+          <h2 id="rankings-title">Top 10 All-Time</h2>
+          <ol id="rankings-list" class="rankings-list"></ol>
+
+          <div class="legend">
+            <h3>Food Legend</h3>
+            <div class="legend-item"><span class="dot dot-regular"></span> Regular (+1 pt, +1 len)</div>
+            <div class="legend-item"><span class="dot dot-golden"></span> Golden Apple (+3 pts, timed)</div>
+            <div class="legend-item"><span class="dot dot-hyper"></span> Hyper Berry (+5 pts, timed)</div>
+          </div>
+        </aside>
       </section>
 
       <footer class="hints">
-        <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>WASD</kbd> Move</span>
+        <span><kbd>WASD</kbd> P1 / Solo</span>
+        <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> P2 (Local 2P) / Solo</span>
         <span><kbd>Space</kbd> / <kbd>P</kbd> Pause</span>
         <span><kbd>R</kbd> Restart</span>
       </footer>
