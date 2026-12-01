@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snake — TypeScript Arcade</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="hud">
+        <div class="title-block">
+          <h1>SNAKE</h1>
+          <span class="subtitle">25 × 25 Grid</span>
+        </div>
+        <div class="stats">
+          <div class="stat-card">
+            <span class="stat-label">Score</span>
+            <span id="score-value" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">High Score</span>
+            <span id="high-score-value" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Speed</span>
+            <span id="speed-value" class="stat-value">1.0x</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="controls-bar" aria-label="Game settings">
+        <label class="control-group">
+          <span>Difficulty</span>
+          <select id="difficulty-select">
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+
+        <label class="toggle-group">
+          <input id="wrap-walls-toggle" type="checkbox" />
+          <span>Wrap Walls</span>
+        </label>
+
+        <div class="action-buttons">
+          <button id="pause-btn" type="button" class="btn btn-secondary">Pause</button>
+          <button id="restart-btn" type="button" class="btn btn-secondary">Restart</button>
+        </div>
+      </section>
+
+      <section class="board-wrapper">
+        <canvas
+          id="game-canvas"
+          width="600"
+          height="600"
+          aria-label="Snake game board"
+        ></canvas>
+
+        <div id="overlay" class="overlay" role="dialog" aria-live="polite">
+          <div class="overlay-card">
+            <h2 id="overlay-title">Ready to Play</h2>
+            <p id="overlay-subtitle">
+              Use Arrow Keys or WASD to steer. Eat food to grow.
+            </p>
+            <button id="overlay-action-btn" type="button" class="btn btn-primary">
+              Start Game
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="dpad" aria-label="Touch directional controls">
+        <button type="button" class="dpad-btn dpad-up" data-dir="UP" aria-label="Move Up">
+          ▲
+        </button>
+        <button type="button" class="dpad-btn dpad-left" data-dir="LEFT" aria-label="Move Left">
+          ◀
+        </button>
+        <button type="button" class="dpad-btn dpad-down" data-dir="DOWN" aria-label="Move Down">
+          ▼
+        </button>
+        <button type="button" class="dpad-btn dpad-right" data-dir="RIGHT" aria-label="Move Right">
+          ▶
+        </button>
+      </section>
+
+      <footer class="hints">
+        <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>WASD</kbd> Move</span>
+        <span><kbd>Space</kbd> / <kbd>P</kbd> Pause</span>
+        <span><kbd>R</kbd> Restart</span>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
