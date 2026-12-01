@@ -5,6 +5,7 @@ import type {
   FoodKind,
   GameConfig,
   GameState,
+  GameStatus,
   MatchRankEntry,
   MultiplayerState,
   Point,
@@ -766,7 +767,7 @@ export function stepMultiplayerGame(
   const isMulti = state.playerOrder.length > 1;
   const roundEnded = isMulti ? alivePlayers.length <= 1 : alivePlayers.length === 0;
 
-  let nextStatus = state.status;
+  let nextStatus: GameStatus = state.status;
   let winnerId: string | null = state.winnerId;
 
   if (roundEnded) {
